@@ -7,25 +7,27 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Courier New', Courier, monospace;
+    font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif;
     background: #fff;
     color: #000;
     min-height: 100vh;
-    font-size: 13px;
   }
 
+  /* ── Header ── */
   .header {
     border-bottom: 1px solid #000;
-    padding: 12px 24px;
+    padding: 14px 24px;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
   }
-  .header h1 { font-size: 13px; font-weight: bold; letter-spacing: 0.08em; }
+  .header h1 { font-size: 14px; font-weight: 600; letter-spacing: 0.06em; }
   .header span { font-size: 11px; color: #999; }
 
-  .container { max-width: 960px; margin: 0 auto; padding: 24px; }
+  /* ── Container ── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
 
+  /* ── Filters ── */
   .filters {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -61,16 +63,17 @@
     background-position: right 0px center;
   }
 
+  /* ── Toolbar ── */
   .toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
-  .result-count { font-size: 11px; color: #999; }
+  .result-count { font-size: 12px; color: #999; }
   .clear-btn {
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     color: #999;
     background: none;
     border: none;
@@ -80,50 +83,87 @@
   }
   .clear-btn:hover { color: #000; }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1px;
+    background: #000;
+    border: 1px solid #000;
   }
-  thead tr { border-bottom: 1px solid #000; }
-  th {
-    text-align: left;
-    font-size: 10px;
-    font-weight: normal;
-    color: #999;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 6px 10px 8px 10px;
-  }
-  tbody tr { border-bottom: 1px solid #e8e8e8; }
-  tbody tr:hover { background: #f8f8f8; }
-  td { padding: 10px; vertical-align: top; line-height: 1.5; }
-  td.name { font-weight: bold; }
-  td.price { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  td.price .note { display: block; font-size: 10px; color: #999; }
-  td.moq { white-space: nowrap; }
 
+  /* ── Card ── */
+  .card {
+    background: #fff;
+    padding: 16px;
+    cursor: default;
+    transition: background 0.1s;
+  }
+  .card:hover { background: #f5f5f5; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-name {
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #000;
+  }
   .tag {
-    display: inline-block;
     font-size: 10px;
-    border: 1px solid #ccc;
-    padding: 1px 6px;
-    color: #666;
-    margin: 2px 2px 0 0;
+    padding: 2px 7px;
+    border: 1px solid #000;
+    color: #000;
+    white-space: nowrap;
+    margin-left: 8px;
+    flex-shrink: 0;
   }
-  .tag.type { border-color: #000; color: #000; }
 
-  .loading, .empty, .error {
-    padding: 48px 0;
-    text-align: center;
-    font-size: 12px;
-    color: #999;
+  .industries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .industry-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border: 1px solid #ddd;
+    color: #888;
+  }
+
+  .card-fields {
     border-top: 1px solid #e8e8e8;
+    padding-top: 10px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .field-label { color: #aaa; }
+  .field-value { color: #000; text-align: right; max-width: 65%; }
+  .field-value.price { font-weight: 700; }
+
+  /* ── States ── */
+  .loading, .empty, .error {
+    text-align: center;
+    padding: 48px;
+    font-size: 13px;
+    color: #aaa;
   }
   .loading-spinner {
     display: inline-block;
-    width: 14px; height: 14px;
-    border: 1px solid #ccc;
+    width: 16px; height: 16px;
+    border: 1px solid #ddd;
     border-top-color: #000;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
@@ -131,14 +171,13 @@
     vertical-align: middle;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .error-msg { font-size: 11px; color: #bbb; margin-top: 4px; }
+  .error-msg { font-size: 11px; color: #bbb; margin-top: 6px; }
 
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     .filters { grid-template-columns: 1fr 1fr; }
     .filter-group:nth-child(2) { border-right: none; }
     .filter-group:nth-child(3) { border-top: 1px solid #000; }
     .filter-group:nth-child(4) { border-top: 1px solid #000; border-right: none; }
-    .material-col { display: none; }
   }
 </style>
 </head>
@@ -196,23 +235,12 @@
     <span class="loading-spinner"></span>載入中…
   </div>
 
-  <div id="tableWrap" style="display:none;">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:22%">商品名稱</th>
-          <th style="width:12%">參考單價</th>
-          <th style="width:10%">MOQ</th>
-          <th class="material-col" style="width:24%">材質／內容</th>
-          <th style="width:10%">類型</th>
-          <th>適合產業</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
+  <div class="grid" id="cardsGrid" style="display:none;"></div>
+
+  <div class="empty" id="emptyState" style="display:none;">
+    — 沒有符合條件的商品 —
   </div>
 
-  <div class="empty" id="emptyState" style="display:none;">— 沒有符合條件的商品 —</div>
   <div class="error" id="errorState" style="display:none;">
     <div>無法載入資料</div>
     <div class="error-msg">請確認是否已登入公司 Google 帳號，或聯繫管理員確認試算表權限。</div>
@@ -221,8 +249,13 @@
 </div>
 
 <script>
+// =============================================
+// 🔧 設定區：只需要改這裡
+// =============================================
 const SHEET_ID = '1ElYuyhmYM7GGUIdx1h93AiIqSISDbzaO15CN_goIx9A';
 const SHEET_NAME = 'Sheet1';
+// =============================================
+
 let products = [];
 
 async function loadFromSheets() {
@@ -260,7 +293,7 @@ async function loadFromSheets() {
       `更新於 ${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
     document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('tableWrap').style.display = 'block';
+    document.getElementById('cardsGrid').style.display = 'grid';
     runFilter();
   } catch(e) {
     document.getElementById('loadingState').style.display = 'none';
@@ -310,33 +343,47 @@ function runFilter() {
     (!theme || p.themes.includes(theme))
   );
 
-  const body = document.getElementById('tableBody');
+  const grid = document.getElementById('cardsGrid');
   const empty = document.getElementById('emptyState');
   const count = document.getElementById('resultCount');
-  const wrap = document.getElementById('tableWrap');
 
   count.textContent = filtered.length > 0 ? `${filtered.length} 筆` : '';
-  body.innerHTML = '';
+  grid.innerHTML = '';
 
   if (filtered.length === 0) {
     empty.style.display = 'block';
-    wrap.style.display = 'none';
+    grid.style.display = 'none';
     return;
   }
   empty.style.display = 'none';
-  wrap.style.display = 'block';
+  grid.style.display = 'grid';
 
   filtered.forEach(p => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td class="name">${p.name}</td>
-      <td class="price">NT$ ${p.price}${p.priceNote ? `<span class="note">${p.priceNote}</span>` : ''}</td>
-      <td class="moq">${p.moq.toLocaleString()} pcs</td>
-      <td class="material-col">${p.material}</td>
-      <td><span class="tag type">${p.tag}</span></td>
-      <td>${p.industries.map(i => `<span class="tag">${i}</span>`).join('')}</td>
-    `;
-    body.appendChild(tr);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <p class="card-name">${p.name}</p>
+        <span class="tag">${p.tag}</span>
+      </div>
+      <div class="industries">
+        ${p.industries.map(i => `<span class="industry-tag">${i}</span>`).join('')}
+      </div>
+      <div class="card-fields">
+        <div class="field-row">
+          <span class="field-label">參考單價</span>
+          <span class="field-value price">NT$ ${p.price}${p.priceNote ? '<br><span style="font-size:10px;color:#bbb;font-weight:400;">'+p.priceNote+'</span>' : ''}</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">MOQ</span>
+          <span class="field-value">${p.moq.toLocaleString()} pcs</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">材質／內容</span>
+          <span class="field-value">${p.material}</span>
+        </div>
+      </div>`;
+    grid.appendChild(card);
   });
 }
 
