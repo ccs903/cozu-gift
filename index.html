@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COZU 禮品查詢</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; }
+  .header { background: #1a1a1a; color: #fff; padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 16px; font-weight: 500; letter-spacing: 0.05em; }
+  .header span { font-size: 12px; color: #888; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: #fff; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; border: 0.5px solid #e0ddd6; }
+  .filter-group label { font-size: 11px; color: #888; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  select { width: 100%; padding: 8px 12px; border: 0.5px solid #d0cec8; border-radius: 8px; font-size: 13px; background: #faf9f7; color: #1a1a1a; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; cursor: pointer; }
+  select:focus { outline: none; border-color: #1a1a1a; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .result-count { font-size: 13px; color: #888; }
+  .clear-btn { font-size: 12px; color: #888; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+  .clear-btn:hover { background: #eee; color: #1a1a1a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .card { background: #fff; border-radius: 12px; border: 0.5px solid #e0ddd6; padding: 1.1rem 1.25rem; transition: border-color 0.15s, box-shadow 0.15s; cursor: default; }
+  .card:hover { border-color: #bbb; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .card-name { font-weight: 500; font-size: 14px; line-height: 1.4; color: #1a1a1a; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: #f0ede8; color: #666; white-space: nowrap; margin-left: 8px; flex-shrink: 0; }
+  .card-fields { border-top: 0.5px solid #ebe8e2; padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .field-row { display: flex; justify-content: space-between; font-size: 12px; }
+  .field-label { color: #aaa; }
+  .field-value { color: #1a1a1a; text-align: right; max-width: 65%; }
+  .field-value.price { font-weight: 600; color: #1a1a1a; }
+  .empty { text-align: center; padding: 3rem; color: #aaa; font-size: 14px; }
+  .industries { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .industry-tag { font-size: 10px; padding: 2px 7px; border-radius: 20px; background: #f5f4f0; color: #888; }
+
+  /* 載入中狀態 */
+  .loading { text-align: center; padding: 3rem; color: #aaa; font-size: 14px; }
+  .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #e0ddd6; border-top-color: #1a1a1a; border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 錯誤狀態 */
+  .error { text-align: center; padding: 3rem; color: #aaa; font-size: 14px; }
+  .error-icon { font-size: 28px; margin-bottom: 8px; }
+  .error-msg { font-size: 13px; color: #bbb; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>COZU 禮品查詢</h1>
+  <span id="lastUpdated"></span>
+</div>
+
+<div class="container">
+  <div class="filters">
+    <div class="filter-group">
+      <label>單價預算（每人）</label>
+      <select id="filterBudget" onchange="runFilter()">
+        <option value="">全部</option>
+        <option value="u100">100 以下</option>
+        <option value="100-300">100–300 元</option>
+        <option value="300-500">300–500 元</option>
+        <option value="500-700">500–700 元</option>
+        <option value="o700">700 以上</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>提案公司類型</label>
+      <select id="filterIndustry" onchange="runFilter()">
+        <option value="">全部</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>數量（MOQ）</label>
+      <select id="filterMoq" onchange="runFilter()">
+        <option value="">全部</option>
+        <option value="u300">300 以下</option>
+        <option value="300-500">300–500 pcs</option>
+        <option value="500-1000">500–1000 pcs</option>
+        <option value="o1000">1000 以上</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>主題</label>
+      <select id="filterTheme" onchange="runFilter()">
+        <option value="">全部</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <p class="result-count" id="resultCount"></p>
+    <button class="clear-btn" onclick="clearFilters()">清除篩選</button>
+  </div>
+
+  <div id="loadingState" class="loading">
+    <div class="loading-spinner"></div>
+    <div>載入資料中…</div>
+  </div>
+
+  <div class="grid" id="cardsGrid" style="display:none;"></div>
+
+  <div class="empty" id="emptyState" style="display:none;">
+    <div style="font-size:32px;margin-bottom:8px;">—</div>
+    沒有符合條件的商品
+  </div>
+
+  <div class="error" id="errorState" style="display:none;">
+    <div class="error-icon">⚠️</div>
+    <div>無法載入資料</div>
+    <div class="error-msg">請確認是否已登入公司 Google 帳號，或聯繫管理員確認試算表權限。</div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// 🔧 設定區：只需要改這裡
+// =============================================
+const SHEET_ID = '1ElYuyhmYM7GGUIdx1h93AiIqSISDbzaO15CN_goIx9A';
+const SHEET_NAME = 'Sheet1'; // 試算表的分頁名稱（預設是 Sheet1）
+// =============================================
+
+let products = [];
+
+async function loadFromSheets() {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('fetch failed');
+    const text = await res.text();
+
+    // Google 回傳的格式前面有雜訊，要清掉
+    const json = JSON.parse(text.replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+    const rows = json.table.rows;
+    const cols = json.table.cols.map(c => c.label);
+
+    products = rows.map(row => {
+      const get = (key) => {
+        const i = cols.indexOf(key);
+        return i >= 0 && row.c[i] ? String(row.c[i].v).trim() : '';
+      };
+      return {
+        name: get('name'),
+        price: parseFloat(get('price')) || 0,
+        priceNote: get('priceNote'),
+        moq: parseInt(get('moq')) || 0,
+        material: get('material'),
+        tag: get('tag'),
+        industries: get('industries').split(',').map(s => s.trim()).filter(Boolean),
+        themes: get('themes').split(',').map(s => s.trim()).filter(Boolean),
+      };
+    }).filter(p => p.name); // 過濾空白列
+
+    // 動態建立產業 & 主題選單（從資料自動抓）
+    buildSelect('filterIndustry', [...new Set(products.flatMap(p => p.industries))].sort());
+    buildSelect('filterTheme', [...new Set(products.flatMap(p => p.themes))].sort());
+
+    // 顯示最後更新時間
+    document.getElementById('lastUpdated').textContent = `最後更新：${new Date().toLocaleString('zh-TW', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`;
+
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('cardsGrid').style.display = 'grid';
+    runFilter();
+
+  } catch (e) {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorState').style.display = 'block';
+    console.error('載入失敗：', e);
+  }
+}
+
+function buildSelect(id, options) {
+  const sel = document.getElementById(id);
+  options.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt;
+    el.textContent = opt;
+    sel.appendChild(el);
+  });
+}
+
+function budgetMatch(price, val) {
+  if (!val) return true;
+  if (val === 'u100') return price < 100;
+  if (val === '100-300') return price >= 100 && price <= 300;
+  if (val === '300-500') return price > 300 && price <= 500;
+  if (val === '500-700') return price > 500 && price <= 700;
+  if (val === 'o700') return price > 700;
+  return true;
+}
+
+function moqMatch(moq, val) {
+  if (!val) return true;
+  if (val === 'u300') return moq < 300;
+  if (val === '300-500') return moq >= 300 && moq <= 500;
+  if (val === '500-1000') return moq > 500 && moq <= 1000;
+  if (val === 'o1000') return moq > 1000;
+  return true;
+}
+
+function runFilter() {
+  const budget = document.getElementById('filterBudget').value;
+  const industry = document.getElementById('filterIndustry').value;
+  const moq = document.getElementById('filterMoq').value;
+  const theme = document.getElementById('filterTheme').value;
+
+  const filtered = products.filter(p =>
+    budgetMatch(p.price, budget) &&
+    (!industry || p.industries.includes(industry)) &&
+    moqMatch(p.moq, moq) &&
+    (!theme || p.themes.includes(theme))
+  );
+
+  const grid = document.getElementById('cardsGrid');
+  const empty = document.getElementById('emptyState');
+  const count = document.getElementById('resultCount');
+
+  count.textContent = filtered.length > 0 ? `找到 ${filtered.length} 項商品` : '';
+  grid.innerHTML = '';
+
+  if (filtered.length === 0) {
+    empty.style.display = 'block';
+    grid.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.style.display = 'grid';
+
+  filtered.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <p class="card-name">${p.name}</p>
+        <span class="tag">${p.tag}</span>
+      </div>
+      <div class="industries">
+        ${p.industries.map(i => `<span class="industry-tag">${i}</span>`).join('')}
+      </div>
+      <div class="card-fields" style="margin-top:10px;">
+        <div class="field-row">
+          <span class="field-label">參考單價</span>
+          <span class="field-value price">NT$ ${p.price}${p.priceNote ? '<br><span style="font-size:10px;color:#bbb;font-weight:400;">'+p.priceNote+'</span>' : ''}</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">MOQ</span>
+          <span class="field-value">${p.moq.toLocaleString()} pcs</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">材質／內容</span>
+          <span class="field-value">${p.material}</span>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function clearFilters() {
+  ['filterBudget','filterIndustry','filterMoq','filterTheme'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  runFilter();
+}
+
+// 啟動
+loadFromSheets();
+</script>
+</body>
+</html>
